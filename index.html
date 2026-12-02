@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대화고 동아리 발표회 · 스탬프 투어</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#14532d; --green2:#166534; --red:#b91c1c; --gold:#d4a017; --cream:#fffaf0;
+  --ink:#1f2937; --mute:#6b7280; --line:#e7dfcf; --card:#ffffff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.5}
+body{padding-bottom:84px;max-width:560px;margin:0 auto;min-height:100vh}
+header{background:linear-gradient(160deg,var(--green) 0%,#0b3b20 100%);color:#fff;padding:28px 20px 34px;position:relative;overflow:hidden;border-radius:0 0 28px 28px}
+header .snow{position:absolute;inset:0;pointer-events:none}
+header .snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(260px)}}
+@media (prefers-reduced-motion:reduce){header .snow i{animation:none;top:40%}}
+header .eyebrow{font-size:13px;letter-spacing:.08em;color:#fde68a;font-weight:500}
+header h1{margin:6px 0 4px;font-size:26px;font-weight:900;line-height:1.25}
+header p{margin:0;color:#d1fae5;font-size:14px}
+#hchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#hchips .chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;padding:5px 11px;border-radius:99px;font-size:13px}
+main{padding:18px 16px}
+section{display:none}
+section.on{display:block}
+h2{font-size:18px;margin:6px 0 10px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.steps li:last-child{border:0}
+.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.timeline{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.timeline div{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;text-align:center;padding:10px 4px;font-size:13px}
+.timeline b{display:block;font-size:16px;color:var(--green2)}
+.note{font-size:13px;color:var(--mute)}
+.sch{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.sch:last-child{border:0}
+.sch .tm{flex:none;width:92px;font-weight:700;font-size:14px;color:var(--green2)}
+.sch .tt{font-weight:700}
+.sch .dd{font-size:13px;color:var(--mute);margin-top:2px}
+.sch.booth .tm{color:var(--red)}
+.sch.now{background:#fef9c3;margin:0 -16px;padding:11px 16px;border-radius:10px;border-bottom:0}
+.sch .nowtag{display:inline-block;background:var(--red);color:#fff;font-size:11px;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.floors{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.floors button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;font:inherit;text-align:left}
+.floors b{display:block;font-size:17px;color:var(--green2)}
+.floors span{font-size:13px;color:var(--mute)}
+.rules{margin:0;padding-left:20px}
+.rules li{padding:4px 0;font-size:14px}
+details{border-bottom:1px dashed var(--line);padding:10px 0}
+details:last-child{border:0}
+summary{font-weight:700;font-size:14px;cursor:pointer}
+details p{margin:8px 0 0;font-size:14px;color:#374151}
+.cta{display:block;width:100%;border:0;border-radius:14px;background:var(--red);color:#fff;font:inherit;font-weight:700;font-size:16px;padding:14px;margin-top:6px}
+.cta.alt{background:var(--green2)}
+.cta:active{transform:scale(.98)}
+/* booths */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;margin-bottom:12px;background:#fff}
+.booth{display:flex;gap:12px;align-items:flex-start}
+.booth .room{flex:none;min-width:58px;max-width:92px;word-break:keep-all;text-align:center;background:var(--green);color:#fff;border-radius:12px;padding:8px 6px;font-size:12px;line-height:1.3}
+.booth .room b{display:block;font-size:15px}
+.booth h3{margin:0 0 2px;font-size:16px}
+.booth p{margin:0;font-size:13.5px;color:var(--mute)}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:#fef3c7;color:#92400e;margin-bottom:4px}
+.tag.done{background:#dcfce7;color:#166534}
+/* stamps */
+.prog{height:12px;background:#eee7d6;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));width:0;transition:width .5s}
+.prog-row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stamp{border:2px dashed #cdbf9f;background:#fff;border-radius:16px;padding:12px 6px;text-align:center;font:inherit;color:var(--ink)}
+.stamp .ic{font-size:34px;filter:grayscale(1);opacity:.28;transition:.3s}
+.stamp .nm{font-size:12.5px;font-weight:500;margin-top:4px;word-break:keep-all}
+.stamp .rm{font-size:11px;color:var(--mute)}
+.stamp.got{border:2px solid var(--green2);background:#f0fdf4}
+.stamp.got .ic{filter:none;opacity:1;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3) rotate(-30deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+/* sheet */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.overlay.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:22px 20px 28px;animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h3{margin:0 0 4px;font-size:18px}
+.sheet input{width:100%;font:inherit;font-size:22px;letter-spacing:.3em;text-align:center;padding:14px;border:2px solid var(--line);border-radius:14px;margin:12px 0 6px}
+.sheet input.name{font-size:16px;letter-spacing:0}
+.err{color:var(--red);font-size:13px;min-height:20px;text-align:center}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.link{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;padding:10px;display:block;margin:6px auto 0}
+/* complete */
+.done-card{background:linear-gradient(160deg,#fef3c7,#fde68a);border:2px solid var(--gold);border-radius:20px;padding:22px;text-align:center;margin-bottom:12px}
+.done-card .big{font-size:52px}
+.done-card h3{margin:4px 0;font-size:20px}
+.done-card .who{font-weight:700;font-size:17px;margin-top:8px;min-height:24px}
+/* tabbar */
+nav{position:fixed;bottom:0;left:0;right:0;max-width:560px;margin:0 auto;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav button{border:0;background:none;font:inherit;font-size:12px;color:var(--mute);padding:6px 0;border-radius:12px}
+nav button span{display:block;font-size:22px}
+nav button.on{color:var(--red);font-weight:700;background:#fef2f2}
+</style>
+</head>
+<body>
+<header>
+  <div class="snow" id="snow"></div>
+  <div class="eyebrow">🎄 MERRY CHRISTMAS EVE</div>
+  <h1 id="title"></h1>
+  <p id="sub"></p>
+  <div class="chips" id="hchips"></div>
+</header>
+
+<main>
+  <section id="tab-info" class="on">
+    <h2>오늘의 일정</h2>
+    <div class="card" style="padding:6px 16px"><div id="sched"></div></div>
+
+    <h2>층별 부스 안내</h2>
+    <div class="floors" id="floorCards"></div>
+
+    <h2>관람 약속</h2>
+    <div class="card"><ul class="rules" id="rules"></ul></div>
+
+    <h2>스탬프 투어 참여 방법</h2>
+    <div class="card">
+      <ol class="steps" id="howto"></ol>
+    </div>
+
+    <div class="card" style="background:#eff6ff;border-color:#bfdbfe">
+      <b>📸 <span id="pzName"></span></b>
+      <p style="margin:6px 0 0" id="pzDesc"></p>
+    </div>
+
+    <div class="card" style="background:#fef2f2;border-color:#fecaca">
+      <b>🎁 완주 선물</b>
+      <p style="margin:6px 0 0" id="reward"></p>
+    </div>
+    <div class="card" style="background:#fffbeb;border-color:#fde68a">
+      <b>🍀 <span id="lcName"></span></b>
+      <p style="margin:6px 0 0" id="lcDesc"></p>
+      <p class="note" style="margin:6px 0 0" id="lcNote"></p>
+      <div id="lcPrizes" style="margin-top:10px"></div>
+    </div>
+
+    <h2>자주 묻는 질문</h2>
+    <div class="card" id="faq" style="padding:4px 16px"></div>
+
+    <button class="cta" data-go="stamp">스탬프 투어 시작하기</button>
+  </section>
+
+  <section id="tab-booth">
+    <h2>동아리 부스 안내</h2>
+    <input class="search" id="q" placeholder="동아리 이름·교실 검색" aria-label="검색">
+    <div class="chips" id="bchips"></div>
+    <div id="boothList"></div>
+  </section>
+
+  <section id="tab-staff">
+    <h2>부스 담당자 화면</h2>
+    <div id="staffBody"></div>
+  </section>
+
+  <section id="tab-stamp">
+    <div class="card">
+      <div class="prog-row"><b>내 스탬프</b><span id="cnt"></span></div>
+      <div class="prog"><i id="bar"></i></div>
+      <p class="note" style="margin:8px 0 0" id="need"></p>
+    </div>
+    <div id="doneBox"></div>
+    <div class="chips" id="schips" style="margin-top:12px"></div>
+    <div class="grid" id="grid"></div>
+    <p class="note" style="text-align:center;margin-top:14px">스탬프를 누르고 부스에서 안내받은 <b>스탬프 코드</b>를 입력하세요.</p>
+    <button class="link" id="reset">내 기록 초기화</button>
+  </section>
+</main>
+
+<nav>
+  <button data-go="info" class="on"><span>🎅</span>안내</button>
+  <button data-go="booth"><span>🏫</span>부스</button>
+  <button data-go="stamp"><span>⭐</span>스탬프</button>
+</nav>
+
+<div class="overlay" id="ov"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ===== 여기만 수정하세요 =====
+   부스 코드는 2분마다 자동으로 바뀝니다. 담당자는 주소 끝에 #staff 를 붙여 열고 암호를 입력하면 현재 코드를 볼 수 있어요. */
+const CONFIG = {
+  title: '2026 대화고 동아리 발표회',
+  sub: '교실마다 열리는 우리 학교 동아리 부스를 돌아보고, 크리스마스 스탬프를 모아 보세요!',
+  date: '12월 24일(목)',
+  place: '각 동아리 교실',
+  dateISO: '2026-12-24',    // 행사 날짜(이 날에만 '지금' 표시가 켜져요)
+  schedule: [               // 오늘의 일정 (s·e는 시:분, 부스 운영 칸은 booth:true)
+    {s:'08:50', e:'09:10', t:'조회', d:'동아리 교실에서 출석 확인과 안전 교육'},
+    {s:'09:10', e:'10:20', t:'1차시 부스 운영', d:'동아리 부스를 돌아보며 스탬프를 모아요', booth:true},
+    {s:'10:20', e:'11:30', t:'2차시 부스 운영', d:'스탬프 투어와 포토존 사진은 11:30 전에 마쳐요', booth:true},
+    {s:'11:30', e:'12:00', t:'부스 정리', d:'동아리 교실에서 부스 정리와 청소, 점심 전 출석 확인'},
+    {s:'12:00', e:'12:50', t:'점심시간', d:'2학년 12:00 · 1학년 12:10'},
+    {s:'12:50', e:'13:00', t:'체육관 이동', d:'교실에서 출결 확인 후 체육관으로 이동'}
+  ],
+  rules: [                  // 관람 약속
+    '복도에서는 천천히 걷고, 한쪽으로 줄을 서요.',
+    '한 부스에는 너무 오래 머물지 말고, 기다리는 친구에게 자리를 양보해요.',
+    '음식과 음료는 부스에서 받은 자리에서 먹고, 쓰레기는 꼭 치워요.',
+    '사진은 허락을 받고 찍고, 다른 친구의 얼굴이 나오지 않게 조심해요.',
+    '스탬프 코드를 다른 친구에게 알려 주거나 대신 찍어 주지 않아요.'
+  ],
+  faq: [                    // 자주 묻는 질문
+    ['코드를 입력했는데 안 돼요', '코드는 2분마다 바뀌어요. 부스에서 지금 보여 주는 코드를 다시 확인해 입력해 주세요. 여러 번 틀리면 잠시 입력이 막혀요.'],
+    ['스탬프를 바로 연달아 못 찍어요', '부정 사용을 막기 위해 스탬프는 3분 간격으로 찍을 수 있어요. 부스에서 체험을 충분히 하고 오면 돼요.'],
+    ['휴대폰이 없거나 배터리가 없어요', '2층 홈베이스의 선생님께 말씀해 주세요. 종이 스탬프 카드로 참여할 수 있어요.'],
+    ['앱을 닫았다가 다시 열어도 기록이 남나요?', '같은 휴대폰, 같은 브라우저에서는 남아요. 다른 기기나 시크릿 모드에서는 기록이 보이지 않아요.'],
+    ['선물은 언제까지 받을 수 있나요?', '2층 홈베이스에서 11:30까지 받을 수 있어요. 완주 화면과 포토존 사진을 선생님께 보여 주세요.'],
+    ['스탬프를 8개 모았는데 완주가 안 돼요', '서로 다른 2개 층 이상에서 스탬프를 받아야 해요. 아직 안 가 본 층의 부스에도 들러 보세요.']
+  ],
+  required: 8,              // 완주에 필요한 스탬프 수
+  floors: [1,2,3,4],        // 동아리 발표회 운영 층
+  minFloors: 2,            // 서로 다른 층 최소 개수(층 조건을 없애려면 1)
+  secret: 'dh-xmas-26-k7',   // 코드 생성용 비밀값
+  rotateSec: 120,          // 코드가 바뀌는 간격(초)
+  gapSec: 180,              // 스탬프와 스탬프 사이 최소 간격(초)
+  claimH: '1ag7oavthk4',     // 선물·카드 수령 처리용 교사 암호(숫자 4자리, 암호화됨)
+  staffH: 'fj6ioh6wbm',      // 담당자 화면 암호(숫자 4자리, 암호화됨)
+  photoZone: '2층 홈베이스 크리스마스 포토존',
+  reward: '스탬프 8개(서로 다른 2개 층 이상)를 모으고 크리스마스 포토존 사진을 보여 주면 프링글스 과자 1개를 받을 수 있어요!',
+  photoZoneDesc: '크리스마스 포토존은 <b>2층 홈베이스</b>에 있어요. 스탬프를 모은 뒤 포토존에서 <b>셀카나 친구와 사진</b>을 한 장 찍고, 완주 화면과 함께 선생님께 보여 주세요! 선물과 행운 스크래치 카드도 <b>2층 홈베이스</b>에서 받아요.',
+  luckyCard: {                // 행운 스크래치 카드 안내
+    name: '행운 스크래치 카드',
+    desc: '완주 선물과 함께 <b>행운 스크래치 카드 1장</b>을 받아요. 은박을 긁어서 <b>당첨</b>이 나오면 작은 선물을 하나 더 받을 수 있어요!',
+    note: '당첨이 아니어도 응원 메시지가 들어 있어요. 카드는 선생님 확인 뒤에 1인 1장만 드려요. 은박은 선물을 받은 뒤 긁어 주세요.',
+    winners: 100,                // 전체 당첨 카드 수(상품 수량 합계)
+    prizes: ['JBL 노이즈캔슬링 무선 이어폰','LAMY 샤프','보조배터리','크리스마스 머그컵 2개 세트','바디필로우','카피바라 무드등','망토 담요','양치컵·양치 세트','스테들러 문구 세트','지우개 청소기','핫팩']   // 당첨 상품 (등수·가격·수량은 보여 주지 않아요)
+  },
+  clubs: [
+    {id:'c1', name:'과학기술탐구반', room:'2-10', floor:4, desc:'과학 퀴즈를 풀며 사이언스 카페를 즐겨요.', pinH:'1dklm1l922u'},
+    {id:'c2', name:'교육길라잡이', room:'2-9', floor:4, desc:'친구에게 마음을 전하는 편지와 꽃 배달.', pinH:'2dwl25ohvc0'},
+    {id:'c3', name:'국제사회문제탐구', room:'2-3', floor:4, desc:'정책 제안 전시, 국기 색 팔찌와 응원 인형 만들기.', pinH:'pj4um849i5'},
+    {id:'c4', name:'대인배', room:'1-1', floor:3, desc:'크리스마스 카페, 쿠키 꾸미기, 페이스페인팅.', pinH:'2gdbuh72jqm'},
+    {id:'c5', name:'도서부', room:'도서실', floor:2, desc:'범인 찾기 추리 활동과 리사이클링 팝업북 전시.', pinH:'mr83nf9sxd'},
+    {id:'c6', name:'드림 네비게이터', room:'1-10', floor:3, desc:'크리스마스 타로 카페, 진로 탐색과 감사 엽서 쓰기.', pinH:'1bgg47anoub'},
+    {id:'c7', name:'또래상담부', room:'다목적실', floor:2, desc:'Healing & Joy 카페, 마음 표현 스티커와 미니 게임.', pinH:'k4emg618c8'},
+    {id:'c8', name:'라켓스포츠', room:'체육관', floor:4, desc:'탁구공 빙고 만들기와 표적 맞추기.', pinH:'1w5ylsr3gvg'},
+    {id:'c9', name:'만화예술부', room:'미술실', floor:3, desc:'캐릭터 컨셉 카페와 캐리커처 그려 주기.', pinH:'195rwkhxh5s'},
+    {id:'c10', name:'메이커스랩', room:'2-5', floor:4, desc:'RC카 레이싱과 최적 경로 탐색 AI 전시.', pinH:'1jju08u5f1b'},
+    {id:'c11', name:'문화예술반', room:'통합교육지원실 앞', floor:1, desc:'작품 전시와 소원 트리 만들기.', pinH:'rsy15hh3if'},
+    {id:'c12', name:'뮤지컬영화감상반', room:'1-4', floor:3, desc:'활동 작품 포스터 전시와 퀴즈 풀기.', pinH:'1puijee4w06'},
+    {id:'c13', name:'바이탈', room:'과학실2', floor:2, desc:'작품 전시, 핸드크림 원리, 슬라임 만들기.', pinH:'bp9knoh3yw'},
+    {id:'c14', name:'방송반', room:'방송실', floor:2, desc:'귀신의 집에서 귀신과 사진 찍기, 축제 영상 촬영과 카드 찾기 미션.', pinH:'1kf2187goil'},
+    {id:'c15', name:'배드민턴부 A·B', room:'한마음관(체육관)', floor:4, desc:'스매시 속도와 반응 속도 측정, 약식 경기.', pinH:'jq2ykelejj'},
+    {id:'c16', name:'사이언스랩 A·B', room:'과학실3', floor:2, desc:'암석 관찰, 텐세그리티, 호버크래프트와 과학 퀴즈.', pinH:'241u2k2pdmc'},
+    {id:'c17', name:'사진동아리', room:'1-8', floor:3, desc:'작품 전시와 쿠키 꾸미기.', pinH:'tnl5ubxb4k'},
+    {id:'c18', name:'사회문제탐구반', room:'선택교과실3(2-10 옆)', floor:4, desc:'사회 문제 신문 전시와 퀴즈 대결.', pinH:'2fsxv3e97f7'},
+    {id:'c19', name:'신문부', room:'2-2', floor:4, desc:'신문부 소식을 만나는 카페.', pinH:'1amyycws0gw'},
+    {id:'c20', name:'에이티피', room:'과학실1', floor:2, desc:'생명과학 퀴즈와 미니 게임.', pinH:'10wg4wy0odu'},
+    {id:'c21', name:'엡실론', room:'2-4', floor:4, desc:'수학 퀴즈 「문제적 대화고」.', pinH:'10sfpq2mn0q'},
+    {id:'c22', name:'역사랑', room:'2-6', floor:4, desc:'역사 퀴즈, 전통 놀이, 문화 교류 체험.', pinH:'11pklntrfw6'},
+    {id:'c23', name:'영상매체제작부', room:'2-1', floor:4, desc:'공포 영상 상영 부스 「심야 괴담회」. 무서운 것이 어려우면 건너뛰어도 좋아요.', pinH:'1ute5wgaaob'},
+    {id:'c24', name:'영어연구회', room:'1-5', floor:3, desc:'방탈출과 연간 활동 전시.', pinH:'1tv83rhuw4o'},
+    {id:'c25', name:'웨이트트레이닝부', room:'2-7', floor:4, desc:'악력 테스트, 반응 속도 챌린지 등 미션 게임.', pinH:'1cu0u4u8g9m'},
+    {id:'c26', name:'인사이트', room:'1-6', floor:3, desc:'경제 퀴즈와 모의 투자 게임.', pinH:'vmnzu10b4s'},
+    {id:'c27', name:'인사이트 디자인', room:'교과 특성화실', floor:3, desc:'작품 전시, 페이스페인팅, 푸드 데코, 우정 편지.', pinH:'21yhwrl6wi6'},
+    {id:'c28', name:'주식탐구반', room:'1-9', floor:3, desc:'주식 개념 포스터 전시와 퀴즈.', pinH:'28fojfv1qga'},
+    {id:'c29', name:'진로독서반', room:'선택교과실1', floor:2, desc:'탁구 비어퐁, 풍선 다트, 볼링 등 게임 코너.', pinH:'1mpg24i4soa'},
+    {id:'c30', name:'축구 동아리', room:'1-7', floor:3, desc:'축구 챌린지와 퀴즈 풀기.', pinH:'1gt1l34u499'},
+    {id:'c32', name:'클래식리딩반', room:'1-11', floor:3, desc:'작품 전시와 감상 의견 나누기.', pinH:'qt2ox6fplk'},
+    {id:'c33', name:'한울', room:'2-8', floor:4, desc:'산타의 카드 테이블, 카드 게임 체험.', pinH:'1o8e0ba51bg'}
+  ]
+};
+/* ============================ */
+
+const ICONS=['🎄','⛄','🎁','🔔','⭐','🦌','🍪','🧦','🕯️','🎅','❄️','🧁'];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+const store=(()=>{const m={};try{localStorage.setItem('__t','1');localStorage.removeItem('__t');
+  return {get:k=>localStorage.getItem(k),set:(k,v)=>localStorage.setItem(k,v)}}
+  catch(e){return {get:k=>m[k]??null,set:(k,v)=>{m[k]=v}}}})();
+let st={stamps:{},name:''};
+try{const s=JSON.parse(store.get('fest26')||'null'); if(s) st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{store.set('fest26',JSON.stringify(st))}catch(e){}};
+const hash=(id,code,seed=7,s='dh26|'+id+'|'+code)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+const win=()=>Math.floor(Date.now()/(CONFIG.rotateSec*1000));
+const codeFor=(id,w)=>(parseInt(hash(id,'w'+w+'|'+CONFIG.secret),36)%10000).toString().padStart(4,'0');
+const count=()=>CONFIG.clubs.filter(c=>st.stamps[c.id]).length;
+const floorsGot=()=>new Set(CONFIG.clubs.filter(c=>st.stamps[c.id]).map(c=>c.floor)).size;
+const isDone=()=>count()>=CONFIG.required&&floorsGot()>=CONFIG.minFloors;
+
+/* header */
+$('#title').textContent=CONFIG.title; $('#sub').textContent=CONFIG.sub;
+$('#hchips').innerHTML=`<span class="chip">📅 ${CONFIG.date}</span><span class="chip">📍 ${CONFIG.place}</span>`;
+$('#snow').innerHTML=Array.from({length:22},(_,i)=>`<i style="left:${Math.random()*100}%;animation-duration:${4+Math.random()*5}s;animation-delay:${-Math.random()*6}s;width:${3+Math.random()*5}px;height:${3+Math.random()*5}px"></i>`).join('');
+
+/* info */
+function renderSched(){
+  const now=new Date(), today=now.toISOString?`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`:'';
+  const mm=now.getHours()*60+now.getMinutes(), tm=x=>{const [h,m]=x.split(':').map(Number);return h*60+m};
+  $('#sched').innerHTML=CONFIG.schedule.map(r=>{
+    const on=today===CONFIG.dateISO&&mm>=tm(r.s)&&mm<tm(r.e);
+    return `<div class="sch ${r.booth?'booth':''} ${on?'now':''}"><div class="tm">${r.s} ~ ${r.e}</div><div><div class="tt">${r.t}${on?'<span class="nowtag">지금</span>':''}</div><div class="dd">${r.d}</div></div></div>`}).join('');
+}
+renderSched(); setInterval(renderSched,60000);
+$('#floorCards').innerHTML=CONFIG.floors.map(f=>{const n=CONFIG.clubs.filter(c=>c.floor===f).length;return `<button data-fl="${f}"><b>${f}층</b><span>동아리 ${n}곳 보러 가기 ›</span></button>`}).join('');
+$('#floorCards').addEventListener('click',e=>{const b=e.target.closest('[data-fl]'); if(!b) return; flt=b.dataset.fl; renderChips(); renderBooths(); go('booth')});
+$('#rules').innerHTML=CONFIG.rules.map(r=>`<li>${r}</li>`).join('');
+$('#faq').innerHTML=CONFIG.faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+$('#howto').innerHTML=[
+  '부스 탭에서 가고 싶은 동아리를 골라 교실로 가요.',
+  `동아리 체험이나 관람을 마치면 부스에서 보여 주는 <b>스탬프 코드</b>를 확인해요. 코드는 ${CONFIG.rotateSec/60}분마다 바뀌니 바로 입력하세요.`,
+  `스탬프는 ${CONFIG.gapSec/60}분에 하나씩 찍을 수 있어요. 부스마다 충분히 체험해 보세요!`,
+  '스탬프 탭에서 해당 칸을 누르고 코드를 입력하면 스탬프가 찍혀요.',
+  `스탬프 <b>${CONFIG.required}개</b>를 모으면 <b>완주 화면</b>이 열려요.${CONFIG.minFloors>1?` 단, <b>서로 다른 ${CONFIG.minFloors}개 층 이상</b>에서 모아야 해요.`:''}`,
+  `<b>${CONFIG.photoZone}</b>에서 사진을 한 장 찍고, 완주 화면과 사진을 선생님께 보여 주면 <b>같은 곳(2층 홈베이스)에서 선물</b>을 받아요!`
+].map(t=>`<li><div>${t}</div></li>`).join('');
+$('#reward').textContent=CONFIG.reward;
+$('#pzName').textContent=CONFIG.photoZone;
+$('#pzDesc').innerHTML=CONFIG.photoZoneDesc;
+$('#lcName').textContent=CONFIG.luckyCard.name;
+$('#lcDesc').innerHTML=CONFIG.luckyCard.desc;
+$('#lcNote').textContent=CONFIG.luckyCard.note;
+$('#lcPrizes').innerHTML=(CONFIG.luckyCard.prizes||[]).length?`<div style="background:rgba(255,255,255,.7);border-radius:12px;padding:8px 12px"><b style="font-size:14px">🎁 당첨 상품</b> <span style="font-size:12px;color:#92400e">당첨 카드는 총 ${CONFIG.luckyCard.winners}장이에요</span><div style="font-size:13px;color:#374151;margin-top:3px;line-height:1.6">${CONFIG.luckyCard.prizes.join(' · ')}</div></div>`:'';
+
+/* tabs */
+function go(t){
+  $$('section').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===t));
+  window.scrollTo({top:0});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b) go(b.dataset.go)});
+
+/* booths */
+let flt='all';
+let sflt='all';
+function chipHtml(cur){return ['all',...CONFIG.floors].map(f=>`<button class="chip ${cur==f?'on':''}" data-f="${f}">${f==='all'?'전체':f+'층'}</button>`).join('')}
+function renderChips(){
+  $('#bchips').innerHTML=chipHtml(flt);
+  $('#schips').innerHTML=chipHtml(sflt);
+}
+$('#bchips').addEventListener('click',e=>{const b=e.target.closest('[data-f]'); if(!b) return; flt=b.dataset.f; renderChips(); renderBooths()});
+$('#schips').addEventListener('click',e=>{const b=e.target.closest('[data-f]'); if(!b) return; sflt=b.dataset.f; renderChips(); renderStamps()});
+function renderBooths(){
+  const q=$('#q').value.trim().toLowerCase();
+  const list=CONFIG.clubs.filter(c=>(flt==='all'||c.floor==flt)&&(!q||(c.name+c.room+c.desc+c.floor+'층').toLowerCase().includes(q)));
+  $('#boothList').innerHTML=list.length?list.map(c=>`
+    <div class="card booth">
+      <div class="room">${c.floor}층<b>${c.room}</b></div>
+      <div><span class="tag ${st.stamps[c.id]?'done':''}">${st.stamps[c.id]?'✔ 방문 완료':'아직 안 가 봤어요'}</span>
+      <h3>${c.name}</h3><p>${c.desc}</p></div>
+    </div>`).join(''):'<p class="note">검색 결과가 없어요.</p>';
+}
+$('#q').addEventListener('input',renderBooths);
+
+/* stamps */
+function renderStamps(){
+  const n=count(), need=CONFIG.required, total=CONFIG.clubs.length;
+  $('#cnt').textContent=`${n} / ${total}`;
+  $('#bar').style.width=Math.min(100,n/need*100)+'%';
+  const fg=floorsGot();
+  $('#need').textContent=isDone()?'🎉 목표 달성! 더 많은 부스도 구경해 보세요.':(n>=need?`스탬프는 충분해요! 다른 층의 부스도 ${CONFIG.minFloors-fg}곳 더 찍어 주세요 (서로 다른 ${CONFIG.minFloors}개 층 필요)`:`완주까지 ${need-n}개 남았어요 (목표 ${need}개${CONFIG.minFloors>1?', 서로 다른 '+CONFIG.minFloors+'개 층':''})`);
+  $('#grid').innerHTML=CONFIG.clubs.map((c,i)=>[c,i]).filter(([c])=>sflt==='all'||c.floor==sflt).map(([c,i])=>`
+    <button class="stamp ${st.stamps[c.id]?'got':''}" data-id="${c.id}">
+      <div class="ic">${ICONS[i%ICONS.length]}</div>
+      <div class="nm">${c.name}</div><div class="rm">${c.floor}층 ${c.room}</div>
+    </button>`).join('');
+  const box=$('#doneBox'); box.innerHTML='';
+  if(isDone()){
+    box.innerHTML=`<div class="done-card"><div class="big">🎁</div><h3>스탬프 투어 완주!</h3>
+      <div class="note" style="color:#78350f">${CONFIG.photoZone}에서 사진을 찍은 뒤,<br>이 화면과 사진을 선생님께 보여 주세요<br><b>선물과 카드는 2층 홈베이스에서 받아요</b></div>
+      <div style="background:rgba(255,255,255,.7);border-radius:12px;padding:8px 10px;margin-top:8px;font-size:13px;color:#78350f;text-align:left">🍀 <b>${CONFIG.luckyCard.name}</b> 1장도 함께 받아 가세요!</div>
+      <div class="who" id="who"></div><div class="note" id="when" style="color:#78350f"></div>
+      <div id="log" style="text-align:left;font-size:13px;background:rgba(255,255,255,.6);border-radius:12px;padding:10px 12px;margin-top:10px"></div>
+      <div id="claimBox" style="margin-top:12px"></div>
+      <button class="cta alt" id="nameBtn" style="margin-top:12px">이름 / 학번 입력</button></div>`;
+    renderClaim();
+    $('#who').textContent=st.name||'';
+    const t=Object.values(st.stamps).sort().pop();
+    if(t) $('#when').textContent='완주 시각 '+new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+    $('#log').innerHTML='<b>스탬프 기록</b>'+Object.entries(st.stamps).sort((a,b)=>a[1]-b[1]).map(([id,t])=>{
+      const c=CONFIG.clubs.find(x=>x.id===id);
+      return `<div style="display:flex;justify-content:space-between"><span>${c?c.name:id}</span><span>${new Date(t).toLocaleTimeString('ko-KR',{hour12:false})}</span></div>`}).join('');
+    if(st.name) $('#nameBtn').textContent='이름 / 학번 수정';
+  }
+}
+
+/* 선물·카드 수령 처리 (교사용) */
+function renderClaim(){
+  const b=$('#claimBox'); if(!b) return;
+  if(st.claimed){
+    b.innerHTML=`<div style="background:#dcfce7;border:2px solid #16a34a;border-radius:12px;padding:12px;color:#14532d;font-weight:700">✅ 선물·카드 수령 완료<br><span style="font-weight:400;font-size:13px">${new Date(st.claimed).toLocaleTimeString('ko-KR',{hour12:false})} · 이미 받았어요</span></div>
+      <button class="link" id="unclaimBtn">수령 처리 취소(교사용)</button>`;
+  }else{
+    b.innerHTML='<button class="cta" id="claimBtn">선생님 확인 · 수령 완료 처리</button><div class="note" style="color:#78350f;margin-top:4px">선물과 카드를 드릴 때 선생님이 눌러 주세요</div>';
+  }
+}
+let claimFails=0, claimLock=0;
+function claimSheet(undo){
+  openSheet(`<h3>${undo?'수령 처리 취소':'선물·카드 수령 처리'}</h3>
+    <p class="note" style="margin:0">교사용 암호를 입력해 주세요.</p>
+    <input id="cp" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="교사용 암호" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;margin-top:8px">
+    <div class="err" id="cerr"></div>
+    <button class="cta" id="cok">${undo?'취소 처리':'수령 완료로 표시'}</button><button class="link" id="close">닫기</button>`);
+  $('#close').onclick=closeSheet;
+  const go=()=>{
+    const wait=Math.ceil((claimLock-Date.now())/1000);
+    if(wait>0){$('#cerr').textContent=`잠시 막혔어요. ${wait}초 뒤에 다시 해 주세요.`;return}
+    if(hash('claim',$('#cp').value.trim())===CONFIG.claimH){
+      claimFails=0; if(undo) delete st.claimed; else st.claimed=Date.now();
+      save(); closeSheet(); renderStamps();
+    }else{
+      claimFails++; if(claimFails>=3){claimLock=Date.now()+60000;claimFails=0}
+      $('#cerr').textContent='암호가 달라요.';
+    }
+  };
+  $('#cok').onclick=go; $('#cp').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+}
+document.addEventListener('click',e=>{
+  if(e.target.id==='claimBtn') claimSheet(false);
+  if(e.target.id==='unclaimBtn') claimSheet(true);
+});
+
+/* sheet */
+function openSheet(html){$('#sheet').innerHTML=html;$('#ov').classList.add('on')}
+function closeSheet(){$('#ov').classList.remove('on')}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
+
+document.addEventListener('click',e=>{
+  const s=e.target.closest('.stamp');
+  if(s){
+    const c=CONFIG.clubs.find(x=>x.id===s.dataset.id);
+    if(st.stamps[c.id]){
+      openSheet(`<h3>${c.name}</h3><p class="note">이미 스탬프를 받았어요 ✔</p><button class="cta alt" id="close">닫기</button>`);
+      $('#close').onclick=closeSheet; return;
+    }
+    openSheet(`<h3>${c.name} (${c.room})</h3>
+      <p class="note" style="margin:0">부스에서 보여 주는 4자리 코드를 입력하세요. 코드는 ${CONFIG.rotateSec/60}분마다 바뀌어요.</p>
+      <input id="code" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="스탬프 코드">
+      <div class="err" id="err"></div>
+      <button class="cta" id="ok">스탬프 찍기</button>
+      <button class="link" id="close">취소</button>`);
+    $('#close').onclick=closeSheet;
+    const inp=$('#code'); setTimeout(()=>inp.focus(),50);
+    const submit=()=>{
+      const wait=Math.ceil(((st.lockUntil||0)-Date.now())/1000);
+      if(wait>0){$('#err').textContent=`입력이 잠시 막혔어요. ${wait}초 뒤에 다시 해 주세요.`;return}
+      const last=Math.max(0,...Object.values(st.stamps)), gapLeft=Math.ceil((last+CONFIG.gapSec*1000-Date.now())/1000);
+      if(gapLeft>0){$('#err').textContent=`스탬프는 ${CONFIG.gapSec/60}분에 하나씩 찍을 수 있어요. ${gapLeft}초 뒤에 다시 입력해 주세요.`;return}
+      const v=inp.value.trim(), w=win();
+      if(v===codeFor(c.id,w)||v===codeFor(c.id,w-1)){
+        const wasDone=isDone(); st.fails=0; st.stamps[c.id]=Date.now(); save(); closeSheet(); renderStamps(); renderBooths();
+        if(isDone()&&count()>=CONFIG.required&&!wasDone){setTimeout(()=>document.getElementById('doneBox').scrollIntoView({behavior:'smooth'}),200)}
+      }else{
+        st.fails=(st.fails||0)+1;
+        if(st.fails>=5){st.lockUntil=Date.now()+Math.min(300,30*Math.pow(2,Math.floor(st.fails/5)-1))*1000;}
+        save();
+        $('#err').textContent=st.fails%5===0?'코드를 여러 번 틀려서 잠시 입력이 막혔어요.':'코드가 달라요. 부스에서 받은 코드를 확인해 주세요.';
+        inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.select();
+      }
+    };
+    $('#ok').onclick=submit; inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')submit()});
+  }
+  if(e.target.id==='nameBtn'){
+    openSheet(`<h3>이름 / 학번</h3><input class="name" id="nm" maxlength="20" placeholder="예) 20101 홍길동" value="">
+      <button class="cta alt" id="ok">저장</button><button class="link" id="close">취소</button>`);
+    $('#nm').value=st.name||'';
+    $('#close').onclick=closeSheet;
+    $('#ok').onclick=()=>{st.name=$('#nm').value.trim();save();closeSheet();renderStamps()};
+  }
+});
+
+$('#reset').addEventListener('click',()=>{
+  openSheet(`<h3>기록을 초기화할까요?</h3><p class="note">이 기기에 저장된 스탬프가 모두 사라져요.</p>
+    <button class="cta" id="yes">초기화</button><button class="link" id="close">취소</button>`);
+  $('#close').onclick=closeSheet;
+  $('#yes').onclick=()=>{st={stamps:{},name:'',claimed:st.claimed};save();closeSheet();renderStamps();renderBooths()};
+});
+
+/* 담당자 화면 (#staff) */
+let staffOk=false, staffClub=null, staffTimer=null, staffOnly=false, sfail=0, slock=0;
+function renderStaff(){
+  clearInterval(staffTimer);
+  const b=$('#staffBody');
+  if(!staffOk&&!staffOnly){
+    b.innerHTML=`<div class="card"><p class="note" style="margin-top:0">부스 담당 교사·학생만 사용하는 화면입니다.<br>동아리별로 받은 <b>숫자 4자리 암호</b>를 입력하세요.</p>
+      <input class="search" id="sp" type="password" inputmode="numeric" maxlength="4" placeholder="동아리 암호(숫자 4자리)" autocomplete="off">
+      <div class="err" id="serr"></div><button class="cta alt" id="sgo">열기</button></div>`;
+    const t=()=>{
+      if(Date.now()<slock){$('#serr').textContent='잠시 후 다시 입력해 주세요.';return}
+      const v=$('#sp').value.trim();
+      if(hash('staff',v)===CONFIG.staffH){staffOk=true;sfail=0;renderStaff();return}
+      const c=CONFIG.clubs.find(x=>x.pinH&&hash('pin|'+x.id,v)===x.pinH);
+      if(c){staffClub=c.id;staffOnly=true;sfail=0;renderStaff();return}
+      sfail++; if(sfail>=5){slock=Date.now()+30000;sfail=0;$('#serr').textContent='여러 번 틀렸어요. 30초 뒤에 다시 입력해 주세요.'}else $('#serr').textContent='암호가 달라요.';
+    };
+    $('#sgo').onclick=t; $('#sp').addEventListener('keydown',e=>{if(e.key==='Enter')t()}); return;
+  }
+  if(!staffClub){
+    b.innerHTML='<p class="note">우리 동아리를 선택하세요.</p>'+CONFIG.clubs.map(c=>`<button class="cta alt" data-staff="${c.id}" style="margin-bottom:8px">${c.name} (${c.room})</button>`).join('');
+    return;
+  }
+  const c=CONFIG.clubs.find(x=>x.id===staffClub);
+  b.innerHTML=`<div class="card" style="text-align:center"><b>${c.name}</b>
+    <div id="scode" style="font-size:72px;font-weight:900;letter-spacing:.12em;color:var(--red);margin:10px 0"></div>
+    <div class="prog"><i id="sbar" style="width:100%"></i></div>
+    <p class="note" id="sleft"></p>
+    <p class="note">체험을 마친 학생에게만 이 숫자를 보여 주세요.<br>사진이나 메신저로 전달해도 곧 만료돼요.</p></div>
+    ${staffOnly?'':'<button class="link" id="sback">다른 동아리 선택</button>'}`;
+  if($('#sback')) $('#sback').onclick=()=>{staffClub=null;renderStaff()};
+  const tick=()=>{
+    const ms=CONFIG.rotateSec*1000, left=ms-(Date.now()%ms);
+    $('#scode').textContent=codeFor(c.id,win());
+    $('#sbar').style.width=(left/ms*100)+'%';
+    $('#sleft').textContent=Math.ceil(left/1000)+'초 뒤 새 코드로 바뀝니다';
+  };
+  tick(); staffTimer=setInterval(tick,500);
+}
+document.addEventListener('click',e=>{const s=e.target.closest('[data-staff]'); if(s){staffClub=s.dataset.staff;renderStaff()}});
+function route(){
+  if(location.hash==='#staff'){
+    $$('section').forEach(s=>s.classList.toggle('on',s.id==='tab-staff'));
+    $$('nav button').forEach(b=>b.classList.remove('on'));
+    renderStaff();
+  }
+}
+addEventListener('hashchange',()=>{ if(location.hash==='#staff') route(); else {clearInterval(staffTimer);go('info')} });
+
+renderChips(); renderBooths(); renderStamps(); route();
+</script>
+</body>
+</html>
