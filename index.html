@@ -229,7 +229,7 @@ const CONFIG = {
     '스탬프 QR을 사진으로 찍어 보내거나, 친구 대신 찍어 주지 않아요.'
   ],
   faq: [                    // 자주 묻는 질문
-    ['QR이 안 찍혀요', '화면 밝기를 올리고 휴대폰을 조금 멀리 들어 보세요. 카메라 사용을 허용했는지도 확인해 주세요. QR은 45초마다 바뀌니, 만료됐다면 새 QR로 다시 찍어요. 카카오톡 안에서 열었다면 크롬이나 사파리에서 다시 열어 주세요.'],
+    ['QR이 안 찍혀요', '화면 밝기를 올리고 휴대폰을 조금 멀리 들어 보세요. 카메라 사용을 허용했는지도 확인해 주세요. QR은 45초마다 바뀌니, 만료됐다면 새 QR로 다시 찍어요. 링크를 카카오톡으로 받아 열었다면 크롬이나 사파리에서 다시 열어 주세요.'],
     ['카메라 앱으로 찍었더니 아무 일도 없어요', '스탬프 QR은 이 앱 안의 「QR 스캔하기」 버튼으로만 읽혀요. 스탬프 탭에서 버튼을 눌러 찍어 주세요.'],
     ['스탬프를 바로 연달아 못 찍어요', '부정 사용을 막기 위해 스탬프는 3분 간격으로 찍을 수 있어요. 부스에서 체험을 충분히 하고 오면 돼요.'],
     ['휴대폰이 없거나 배터리가 없어요', '2층 홈베이스의 선생님께 말씀해 주세요. 종이 스탬프 카드로 참여할 수 있어요.'],
@@ -433,7 +433,7 @@ function openScanner(){
     $('#close').onclick=closeSheet; return;
   }
   if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof jsQR!=='function'){
-    openSheet(`<h3>카메라를 쓸 수 없어요</h3><p class="note">크롬이나 사파리 같은 기본 브라우저로 이 앱을 열어 주세요. 카카오톡 안에서 열었다면 오른쪽 아래 메뉴에서 <b>다른 브라우저로 열기</b>를 눌러 주세요.</p><button class="cta alt" id="close">닫기</button>`);
+    openSheet(`<h3>카메라를 쓸 수 없어요</h3><p class="note">크롬이나 사파리 같은 기본 브라우저로 이 앱을 열어 주세요. 링크를 카카오톡으로 받아 열었다면 오른쪽 아래 메뉴에서 <b>다른 브라우저로 열기</b>를 눌러 주세요.</p><button class="cta alt" id="close">닫기</button>`);
     $('#close').onclick=closeSheet; return;
   }
   openSheet(`<h3>스탬프 QR 스캔</h3><div class="scanbox"><video id="vid" playsinline muted autoplay></video><div class="frame"></div></div>
