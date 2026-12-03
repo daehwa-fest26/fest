@@ -244,7 +244,6 @@ const CONFIG = {
   rotateSec: 45,           // QR이 바뀌는 간격(초)
   showSec: 10,             // 담당자 화면에서 QR을 탭한 뒤 보여 주는 시간(초)
   gapSec: 180,              // 스탬프와 스탬프 사이 최소 간격(초)
-  claimH: 'cawhwz9bd0',     // 선물·카드 수령 처리용 교사 암호(숫자 4자리, 암호화됨)
   staffH: 'abd1r79bii',      // 담당자 화면 암호(숫자 4자리, 암호화됨)
   photoZone: '2층 홈베이스 크리스마스 포토존',
   reward: '스탬프 8개(서로 다른 2개 층 이상)를 모으고 크리스마스 포토존 사진을 보여 주면 프링글스 과자 1개를 받을 수 있어요!',
@@ -411,7 +410,15 @@ const preEvent=()=>{ if(/test/.test(location.hash)) return false; const n=new Da
 const qrPayload=(id,w)=>`DH26|${id}|${codeFor(id,w)}`;
 function applyScan(text){
   if(preEvent()) return {ok:false,msg:'스탬프는 12월 24일 행사 당일부터 찍을 수 있어요.'};
-  const m=/^DH26\|(c\d+)\|(\d{4})$/.exec(String(text||'').trim());
+  const m=/^DH26\|(c\d+|gift)\|(\d{4})$/.exec(String(text||'').trim());
+  if(m&&m[1]==='gift'){
+    if(st.claimed) return {ok:false,msg:'선물·카드는 이미 받았어요 ✔'};
+    if(!isDone()) return {ok:false,msg:`스탬프 ${CONFIG.required}개 이상(2개 층 이상)을 모은 뒤에 찍을 수 있어요.`};
+    const w=win();
+    if(m[2]!==codeFor('gift',w)&&m[2]!==codeFor('gift',w-1)) return {ok:false,msg:'QR이 만료됐어요. 선생님께 새 QR을 보여 달라고 해 주세요.'};
+    st.claimed=Date.now(); save();
+    return {ok:true,gift:true};
+  }
   const c=m&&CONFIG.clubs.find(x=>x.id===m[1]);
   if(!c) return {ok:false,msg:'스탬프 QR이 아니에요. 부스에서 보여 주는 QR을 찍어 주세요.'};
   if(st.stamps[c.id]) return {ok:false,msg:c.name+' 스탬프는 이미 받았어요 ✔'};
@@ -427,7 +434,7 @@ function stopScan(){
   cancelAnimationFrame(scanRaf); scanRaf=0;
   if(scanStream){scanStream.getTracks().forEach(t=>t.stop()); scanStream=null}
 }
-function openScanner(){
+function openScanner(gift){
   if(preEvent()){
     openSheet(`<h3>아직이에요</h3><p class="note">스탬프는 <b>12월 24일 행사 당일</b>부터 찍을 수 있어요.<br>지금은 안내와 부스 목록을 먼저 살펴보세요!</p><button class="cta alt" id="close">닫기</button>`);
     $('#close').onclick=closeSheet; return;
@@ -436,8 +443,8 @@ function openScanner(){
     openSheet(`<h3>카메라를 쓸 수 없어요</h3><p class="note">크롬이나 사파리 같은 기본 브라우저로 이 앱을 열어 주세요. 링크를 카카오톡으로 받아 열었다면 오른쪽 아래 메뉴에서 <b>다른 브라우저로 열기</b>를 눌러 주세요.</p><button class="cta alt" id="close">닫기</button>`);
     $('#close').onclick=closeSheet; return;
   }
-  openSheet(`<h3>스탬프 QR 스캔</h3><div class="scanbox"><video id="vid" playsinline muted autoplay></video><div class="frame"></div></div>
-    <p class="note" id="smsg" style="text-align:center;min-height:36px;margin:0">부스에서 보여 주는 QR이 네모 안에 들어오게 해 주세요.</p>
+  openSheet(`<h3>${gift===true?'선물 수령 QR 스캔':'스탬프 QR 스캔'}</h3><div class="scanbox"><video id="vid" playsinline muted autoplay></video><div class="frame"></div></div>
+    <p class="note" id="smsg" style="text-align:center;min-height:36px;margin:0">${gift===true?'선물을 받은 뒤, 선생님이 보여 주는 QR이 네모 안에 들어오게 해 주세요.':'부스에서 보여 주는 QR이 네모 안에 들어오게 해 주세요.'}</p>
     <button class="link" id="close">닫기</button>`);
   $('#close').onclick=closeSheet;
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false}).then(stream=>{
@@ -454,6 +461,11 @@ function openScanner(){
       if(r.data===scanLast&&Date.now()-scanLastAt<2500) return;
       scanLast=r.data; scanLastAt=Date.now();
       const res=applyScan(r.data);
+      if(res.ok&&res.gift){
+        stopScan(); renderStamps(); renderBooths();
+        openSheet(`<div style="text-align:center"><div style="font-size:56px">🎁</div><h3>수령 확인 완료!</h3><p class="note">선물·카드 수령이 확인됐어요.<br>참여해 줘서 고마워요 😊</p><button class="cta alt" id="close">닫기</button></div>`);
+        $('#close').onclick=closeSheet; return;
+      }
       if(res.ok){
         const wasDone=isDone(); stopScan(); renderStamps(); renderBooths();
         openSheet(`<div style="text-align:center"><div style="font-size:56px">🎄</div><h3>${res.c.name}</h3><p style="margin:6px 0"><b>스탬프를 받았어요!</b></p><p class="note">지금까지 <b>${count()}개</b> / 목표 ${CONFIG.required}개${isDone()?'<br>🎉 완주했어요! 스탬프 탭에서 완주 화면을 확인하세요.':''}</p><button class="cta" id="close">확인</button></div>`);
@@ -467,7 +479,7 @@ function openScanner(){
     const m=$('#smsg'); if(m) m.innerHTML='<span style="color:#b91c1c;font-weight:700">'+(denied?'카메라 사용이 막혀 있어요. 주소창 옆 설정이나 휴대폰 설정에서 카메라를 허용해 주세요.':'카메라를 켜지 못했어요. 다른 앱이 카메라를 쓰고 있지 않은지 확인해 주세요.')+'</span>';
   });
 }
-$('#scanBtn').addEventListener('click',openScanner);
+$('#scanBtn').addEventListener('click',()=>openScanner());
 function renderPre(){
   const html=preEvent()?'<div class="pre">📣 스탬프는 <b>12월 24일 행사 당일</b>부터 찍을 수 있어요. 지금은 안내와 부스 목록을 살펴볼 수 있어요.</div>':'';
   $('#preBanner').innerHTML=html; $('#preInfo').innerHTML=html;
@@ -479,25 +491,24 @@ function renderClaim(){
   const b=$('#claimBox'); if(!b) return;
   if(st.claimed){
     b.innerHTML=`<div style="background:#dcfce7;border:2px solid #16a34a;border-radius:12px;padding:12px;color:#14532d;font-weight:700">✅ 선물·카드 수령 완료<br><span style="font-weight:400;font-size:13px">${new Date(st.claimed).toLocaleTimeString('ko-KR',{hour12:false})} · 이미 받았어요</span></div>
-      <button class="link" id="unclaimBtn">수령 처리 취소(교사용)</button>`;
+      <button class="link" id="unclaimBtn">수령 표시 취소(교사용)</button>`;
   }else{
-    b.innerHTML='<button class="cta" id="claimBtn">선생님 확인 · 수령 완료 처리</button><div class="note" style="color:#78350f;margin-top:4px">선물과 카드를 드릴 때 선생님이 눌러 주세요</div>';
+    b.innerHTML='<button class="cta" id="claimBtn">🎁 선물 받고 수령 QR 찍기</button><div class="note" style="color:#78350f;margin-top:4px">선물과 카드를 받은 뒤, 선생님이 보여 주는 QR을 찍어 주세요</div>';
   }
 }
 let claimFails=0, claimLock=0;
-function claimSheet(undo){
-  openSheet(`<h3>${undo?'수령 처리 취소':'선물·카드 수령 처리'}</h3>
-    <p class="note" style="margin:0">교사용 암호를 입력해 주세요.</p>
+function claimSheet(){
+  openSheet(`<h3>수령 표시 취소</h3>
+    <p class="note" style="margin:0">교사용 관리자 암호를 입력해 주세요.</p>
     <input id="cp" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="교사용 암호" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;margin-top:8px">
     <div class="err" id="cerr"></div>
-    <button class="cta" id="cok">${undo?'취소 처리':'수령 완료로 표시'}</button><button class="link" id="close">닫기</button>`);
+    <button class="cta" id="cok">취소 처리</button><button class="link" id="close">닫기</button>`);
   $('#close').onclick=closeSheet;
   const go=()=>{
     const wait=Math.ceil((claimLock-Date.now())/1000);
     if(wait>0){$('#cerr').textContent=`잠시 막혔어요. ${wait}초 뒤에 다시 해 주세요.`;return}
-    if(hash('claim',$('#cp').value.trim())===CONFIG.claimH){
-      claimFails=0; if(undo) delete st.claimed; else st.claimed=Date.now();
-      save(); closeSheet(); renderStamps();
+    if(hash('staff',$('#cp').value.trim())===CONFIG.staffH){
+      claimFails=0; delete st.claimed; save(); closeSheet(); renderStamps();
     }else{
       claimFails++; if(claimFails>=3){claimLock=Date.now()+60000;claimFails=0}
       $('#cerr').textContent='암호가 달라요.';
@@ -506,10 +517,9 @@ function claimSheet(undo){
   $('#cok').onclick=go; $('#cp').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
 }
 document.addEventListener('click',e=>{
-  if(e.target.id==='claimBtn') claimSheet(false);
-  if(e.target.id==='unclaimBtn') claimSheet(true);
+  if(e.target.id==='claimBtn') openScanner(true);
+  if(e.target.id==='unclaimBtn') claimSheet();
 });
-
 /* sheet */
 function openSheet(html){$('#sheet').innerHTML=html;$('#ov').classList.add('on')}
 function closeSheet(){stopScan();$('#ov').classList.remove('on')}
@@ -561,15 +571,16 @@ function renderStaff(){
     $('#sgo').onclick=t; $('#sp').addEventListener('keydown',e=>{if(e.key==='Enter')t()}); return;
   }
   if(!staffClub){
-    b.innerHTML='<p class="note">우리 동아리를 선택하세요.</p>'+CONFIG.clubs.map(c=>`<button class="cta alt" data-staff="${c.id}" style="margin-bottom:8px">${c.name} (${c.room})</button>`).join('');
+    b.innerHTML='<button class="cta" data-staff="gift" style="margin-bottom:14px">🎁 선물·카드 수령 확인 QR (2층 홈베이스)</button><p class="note">동아리 부스 QR은 아래에서 선택하세요.</p>'+CONFIG.clubs.map(c=>`<button class="cta alt" data-staff="${c.id}" style="margin-bottom:8px">${c.name} (${c.room})</button>`).join('');
     return;
   }
-  const c=CONFIG.clubs.find(x=>x.id===staffClub);
+  const gift=staffClub==='gift';
+  const c=gift?{id:'gift',name:'🎁 선물·카드 수령 확인'}:CONFIG.clubs.find(x=>x.id===staffClub);
   b.innerHTML=`<div class="card" style="text-align:center"><b style="font-size:19px">${c.name}</b>
     <div class="qrarea" id="qrarea" role="button" aria-label="QR 보기"></div>
     <div class="prog"><i id="sbar" style="width:0"></i></div>
     <p class="note" id="sleft" style="min-height:20px"></p>
-    <p class="note">체험을 마친 학생에게만 화면을 <b>탭해서</b> QR을 보여 주세요.<br>학생은 <b>스탬프 앱의 스캔 버튼</b>으로 찍어요 (카메라 앱 ✕).</p></div>
+    ${gift?'<p class="note"><b>선물과 카드를 먼저 준 뒤</b>, 그 학생에게만 화면을 <b>탭해서</b> QR을 보여 주세요.<br>학생은 앱의 <b>선물 받고 수령 QR 찍기</b> 버튼으로 찍어요.</p>':'<p class="note">체험을 마친 학생에게만 화면을 <b>탭해서</b> QR을 보여 주세요.<br>학생은 <b>스탬프 앱의 스캔 버튼</b>으로 찍어요 (카메라 앱 ✕).</p>'}</div>
     ${staffOnly?'':'<button class="link" id="sback">다른 동아리 선택</button>'}`;
   if($('#sback')) $('#sback').onclick=()=>{staffClub=null;renderStaff()};
   let until=0, drawnW=-1;
