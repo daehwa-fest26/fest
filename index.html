@@ -580,10 +580,10 @@ function renderStaff(){
     <div class="qrarea" id="qrarea" role="button" aria-label="QR 보기"></div>
     <div class="prog"><i id="sbar" style="width:0"></i></div>
     <p class="note" id="sleft" style="min-height:20px"></p>
-    ${gift?'<p class="note"><b>선물과 카드를 먼저 준 뒤</b>, 그 학생에게만 화면을 <b>탭해서</b> QR을 보여 주세요.<br>학생은 앱의 <b>선물 받고 수령 QR 찍기</b> 버튼으로 찍어요.</p>':'<p class="note">체험을 마친 학생에게만 화면을 <b>탭해서</b> QR을 보여 주세요.<br>학생은 <b>스탬프 앱의 스캔 버튼</b>으로 찍어요 (카메라 앱 ✕).</p>'}</div>
+    ${gift?'<p class="note"><b>선물과 카드를 먼저 준 뒤</b>, 그 학생이 이 화면의 QR을 찍게 해 주세요.<br>학생은 앱의 <b>선물 받고 수령 QR 찍기</b> 버튼으로 찍어요.</p>':'<p class="note">체험을 마친 학생에게만 화면을 <b>탭해서</b> QR을 보여 주세요.<br>학생은 <b>스탬프 앱의 스캔 버튼</b>으로 찍어요 (카메라 앱 ✕).</p>'}</div>
     ${staffOnly?'':'<button class="link" id="sback">다른 동아리 선택</button>'}`;
   if($('#sback')) $('#sback').onclick=()=>{staffClub=null;renderStaff()};
-  let until=0, drawnW=-1;
+  let until=gift?Infinity:0, drawnW=-1;
   const area=$('#qrarea');
   const draw=()=>{
     const left=until-Date.now();
@@ -593,8 +593,9 @@ function renderStaff(){
         const q=qrcode(0,'M'); q.addData(qrPayload(c.id,w)); q.make();
         area.innerHTML=q.createSvgTag({cellSize:6,margin:4,scalable:true}); area.classList.add('on'); drawnW=w;
       }
-      $('#sbar').style.width=(left/(CONFIG.showSec*1000)*100)+'%';
-      $('#sleft').textContent=Math.ceil(left/1000)+'초 뒤에 가려져요';
+      if(gift){$('#sbar').style.width=(100-(Date.now()%(CONFIG.rotateSec*1000))/(CONFIG.rotateSec*10))+'%';$('#sleft').textContent='항상 켜져 있어요 · QR은 '+CONFIG.rotateSec+'초마다 자동으로 바뀌어요'}
+      else{$('#sbar').style.width=(left/(CONFIG.showSec*1000)*100)+'%';
+      $('#sleft').textContent=Math.ceil(left/1000)+'초 뒤에 가려져요';}
     }else if(drawnW!==-1||!area.innerHTML){
       area.classList.remove('on'); area.innerHTML='<div>👆<br>화면을 탭하면<br>QR이 '+CONFIG.showSec+'초 동안 보여요</div>'; drawnW=-1;
       $('#sbar').style.width='0'; $('#sleft').textContent='';
