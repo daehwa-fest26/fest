@@ -363,7 +363,7 @@ $('#bchips').addEventListener('click',e=>{const b=e.target.closest('[data-f]'); 
 $('#schips').addEventListener('click',e=>{const b=e.target.closest('[data-f]'); if(!b) return; sflt=b.dataset.f; renderChips(); renderStamps()});
 function renderBooths(){
   const q=$('#q').value.trim().toLowerCase();
-  const list=CONFIG.clubs.filter(c=>(flt==='all'||c.floor==flt)&&(!q||(c.name+c.room+c.desc+c.floor+'층').toLowerCase().includes(q)));
+  const list=CONFIG.clubs.filter(c=>(flt==='all'||c.floor==flt)&&(!q||(c.name+c.room+c.desc+c.floor+'층').toLowerCase().includes(q))).sort((x,y)=>x.floor-y.floor);
   $('#boothList').innerHTML=list.length?list.map(c=>`
     <div class="card booth">
       <div class="room">${c.floor}층<b>${c.room}</b></div>
@@ -380,7 +380,7 @@ function renderStamps(){
   $('#bar').style.width=Math.min(100,n/need*100)+'%';
   const fg=floorsGot();
   $('#need').textContent=isDone()?'🎉 목표 달성! 더 많은 부스도 구경해 보세요.':(n>=need?`스탬프는 충분해요! 다른 층의 부스도 ${CONFIG.minFloors-fg}곳 더 찍어 주세요 (서로 다른 ${CONFIG.minFloors}개 층 필요)`:`완주까지 ${need-n}개 남았어요 (목표 ${need}개${CONFIG.minFloors>1?', 서로 다른 '+CONFIG.minFloors+'개 층':''})`);
-  $('#grid').innerHTML=CONFIG.clubs.map((c,i)=>[c,i]).filter(([c])=>sflt==='all'||c.floor==sflt).map(([c,i])=>`
+  $('#grid').innerHTML=CONFIG.clubs.map((c,i)=>[c,i]).filter(([c])=>sflt==='all'||c.floor==sflt).sort((x,y)=>x[0].floor-y[0].floor).map(([c,i])=>`
     <button class="stamp ${st.stamps[c.id]?'got':''}" data-id="${c.id}">
       <div class="ic">${ICONS[i%ICONS.length]}</div>
       <div class="nm">${c.name}</div><div class="rm">${c.floor}층 ${c.room}</div>
